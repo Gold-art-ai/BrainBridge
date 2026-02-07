@@ -1,0 +1,90 @@
+"use client";
+import React, { useState, useEffect, useMemo } from 'react';
+import Link from 'next/link';
+import PublicHero from '../components/projects/PublicHero';
+import CategoryFilter from '../components/projects/CategoryFilter';
+import PublicProjectCard from '../components/projects/PublicProjectCard';
+import TechTrends from '../components/projects/TechTrends';
+import NewProjectModal from "../components/projects/NewProjectModal";
+import { Search, Plus } from "lucide-react";
+
+export default function PublicDiscoveryPage() {
+  const [projects, setProjects] = useState([]);
+  const [activeCategory, setActiveCategory] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  useEffect(() => {
+    const initialData = [
+      { id: "p1", name: "Quantum Ledger", description: "Decentralized protocol for high-frequency quantum trading.", creator: "Alex Rivers", category: "FinTech", date: "2 hours ago", tech: ["Rust", "Solidity"], image: "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?auto=format&fit=crop&w=900&q=80" },
+      { id: "p2", name: "CryptoSec AI", description: "LLM-driven monitoring for global trading groups.", creator: "Sarah Chen", category: "AI / ML", date: "5 hours ago", tech: ["Python", "PyTorch"], image: "https://images.unsplash.com/photo-1640161704729-cbe966a08476?auto=format&fit=crop&w=800&q=80" }
+    ];
+
+    const saved = localStorage.getItem("my_projects");
+    const userProjects = saved ? JSON.parse(saved).map(p => ({
+      ...p,
+      category: p.category || 'Web Apps', 
+      creator: "You",
+      date: "Just now"
+    })) : [];
+
+    setProjects([...userProjects, ...initialData]);
+  }, []);
+
+  const addProject = (newProj) => {
+    const id = Date.now().toString();
+    const projectWithClassification = { ...newProj, id, creator: "You", date: "Just now" };
+    const updatedList = [projectWithClassification, ...projects];
+    setProjects(updatedList);
+    localStorage.setItem("my_projects", JSON.stringify([projectWithClassification, ...(JSON.parse(localStorage.getItem("my_projects") || "[]"))]));
+    setIsModalOpen(false);
+  };
+
+  const filteredProjects = useMemo(() => {
+    return projects.filter(p => {
+      const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                            p.creator.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesCat = activeCategory === 'All' || p.category === activeCategory;
+      return matchesSearch && matchesCat;
+    });
+  }, [searchQuery, activeCategory, projects]);
+
+  return (
+    <div className="bg-white min-h-screen text-[#101828]">
+      <PublicHero project={projects[0]} />
+      <div className="max-w-7xl mx-auto px-6 py-16">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 mb-12">
+          <div>
+            <h2 className="text-sm font-semibold text-[#6941C6] mb-2 uppercase tracking-wider">Discovery Feed</h2>
+            <h3 className="text-4xl font-bold tracking-tight text-[#101828]">Recent Project Nodes</h3>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="relative group w-full md:w-80">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+              <input 
+                type="text" 
+                placeholder="Search resources..."
+                value={searchQuery}
+                className="w-full bg-white border border-gray-300 rounded-lg py-3 pl-12 pr-4 text-sm text-[#101828] font-semibold focus:border-[#7F56D9] focus:ring-4 focus:ring-[#7F56D9]/10 transition-all outline-none placeholder:text-gray-400"
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+            <button onClick={() => setIsModalOpen(true)} className="bg-[#7F56D9] text-white p-3 rounded-lg hover:bg-[#6941C6] transition-all">
+              <Plus size={20} />
+            </button>
+          </div>
+        </div>
+        <CategoryFilter active={activeCategory} setActive={setActiveCategory} />
+        <TechTrends />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16 mt-16">
+          {filteredProjects.map(proj => (
+            <Link href={`/projects/${proj.id}`} key={proj.id} className="block transition-transform hover:-translate-y-2">
+              <PublicProjectCard project={proj} />
+            </Link>
+          ))}
+        </div>
+      </div>
+      <NewProjectModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} onAddProject={addProject} />
+    </div>
+  );
+}

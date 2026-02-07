@@ -1,0 +1,152 @@
+"use client";
+
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+
+export default function SignUpPage() {
+  const [errors, setErrors] = useState({});
+  const [formData, setFormData] = useState({
+    username: '', firstName: '', lastName: '', email: '', password: '', confirmPassword: ''
+  });
+
+  // Password requirements state
+  const [requirements, setRequirements] = useState({
+    length: false, upper: false, number: false, special: false
+  });
+
+  useEffect(() => {
+    const pass = formData.password;
+    setRequirements({
+      length: pass.length >= 8,
+      upper: /[A-Z]/.test(pass),
+      number: /[0-9]/.test(pass),
+      special: /[^A-Za-z0-9]/.test(pass)
+    });
+  }, [formData.password]);
+
+  const handleSignUp = () => {
+    let newErrors = {};
+    
+    // Strict Email Validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!formData.email) newErrors.email = "Email is required";
+    else if (!emailRegex.test(formData.email)) newErrors.email = "Invalid email format";
+
+    // Required fields check
+    ['username', 'firstName', 'lastName'].forEach(field => {
+      if (!formData[field].trim()) newErrors[field] = "Required";
+    });
+
+    // Password match
+    if (formData.password !== formData.confirmPassword) {
+      newErrors.confirmPassword = "Passwords do not match";
+    }
+
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length === 0) alert("Account Ready!");
+  };
+
+  const handleChange = (e, field) => {
+    setFormData({ ...formData, [field]: e.target.value });
+    if (errors[field]) setErrors(prev => ({ ...prev, [field]: false }));
+  };
+
+  return (
+    <>
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+      <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+      <style dangerouslySetInnerHTML={{ __html: `
+        /* Active Input Text Focus */
+        .input-field {
+          background-color: #f9fafb;
+          color: #9ca3af; /* Gray text when inactive */
+          transition: all 0.2s ease;
+        }
+        .input-field:focus {
+          color: #000000 !important; /* Sharp black text when typing */
+          background-color: #ffffff !important;
+          border-color: #3A38DE !important;
+          box-shadow: 0 4px 12px rgba(58, 56, 222, 0.08);
+        }
+        .input-field::placeholder { color: #d1d5db; }
+
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+        .animate-shake { animation: shake 0.2s ease-in-out 0s 2; }
+        .error-ring { border-color: #ef4444 !important; }
+
+        /* Preserved Design Elements */
+        .login-right-bg { background-color: #0B0A5D; position: relative; }
+        .btn-gradient { background: linear-gradient(90deg, #08075C, #3A38DE); }
+        .card-white { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.2); animation: float 6s infinite ease-in-out; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+      `}} />
+
+      <div className="min-h-screen flex flex-col lg:flex-row font-sans bg-white">
+        <div className="w-full lg:w-1/2 flex flex-col justify-center px-8 sm:px-16 md:px-20 py-12 lg:py-16">
+          <h1 className="text-3xl font-bold mb-6 bg-clip-text text-transparent w-fit"
+            style={{ fontFamily: "'Playpen Sans', cursive", backgroundImage: "linear-gradient(90deg, #08075C, #3A38DE, #0F0E62, #0B0A5D)" }}>
+            BrainBridge
+          </h1>
+
+          <h2 className="text-3xl sm:text-4xl font-semibold mb-2 text-[#0b0a5d]">Create an account</h2>
+          <p className="text-sm text-gray-500 mb-8">
+            Already have an account? <Link href="/login" className="text-blue-700 underline font-medium">Login</Link>
+          </p>
+
+          <div className="flex flex-col max-w-lg">
+            {/* Username */}
+            <label className="text-sm mb-1 text-gray-600 font-medium ml-1">Username</label>
+            <input type="text" value={formData.username} onChange={(e) => handleChange(e, 'username')}
+              className={`input-field w-full border border-gray-200 rounded-xl px-4 py-3 mb-1 outline-none ${errors.username ? 'error-ring animate-shake' : ''}`} />
+            
+            {/* Names */}
+            <div className="flex flex-col sm:flex-row gap-4 mt-4">
+              <div className="flex-1">
+                <label className="text-sm mb-1 text-gray-600 font-medium ml-1">First name</label>
+                <input type="text" value={formData.firstName} onChange={(e) => handleChange(e, 'firstName')}
+                  className={`input-field w-full border border-gray-200 rounded-xl px-4 py-3 outline-none ${errors.firstName ? 'error-ring' : ''}`} />
+              </div>
+              <div className="flex-1">
+                <label className="text-sm mb-1 text-gray-600 font-medium ml-1">Last name</label>
+                <input type="text" value={formData.lastName} onChange={(e) => handleChange(e, 'lastName')}
+                  className={`input-field w-full border border-gray-200 rounded-xl px-4 py-3 outline-none ${errors.lastName ? 'error-ring' : ''}`} />
+              </div>
+            </div>
+
+            {/* Email with validation label */}
+            <label className="text-sm mb-1 text-gray-600 font-medium ml-1 mt-4">E-mail</label>
+            <input type="email" value={formData.email} onChange={(e) => handleChange(e, 'email')}
+              placeholder="name@email.com"
+              className={`input-field w-full border border-gray-200 rounded-xl px-4 py-3 outline-none ${errors.email ? 'error-ring animate-shake' : ''}`} />
+            {errors.email && <span className="text-[10px] text-red-500 font-bold ml-1 mt-1">{errors.email}</span>}
+
+            {/* Password with Requirement Feedback */}
+            <label className="text-sm mb-1 text-gray-600 font-medium ml-1 mt-4">Password</label>
+            <input type="password" value={formData.password} onChange={(e) => handleChange(e, 'password')}
+              className="input-field w-full border border-gray-200 rounded-xl px-4 py-3 outline-none" />
+            
+            {/* Password missing requirements checklist */}
+            <div className="grid grid-cols-2 gap-2 mt-3 px-1">
+              <Requirement label="8+ Characters" met={requirements.length} />
+              <Requirement label="Uppercase" met={requirements.upper} />
+              <Requirement label="One Number" met={requirements.number} />
+              <Requirement label="Special Char" met={requirements.special} />
+            </div>
+
+            <label className="text-sm mb-1 text-gray-600 font-medium ml-1 mt-4">Confirm Password</label>
+            <input type="password" value={formData.confirmPassword} onChange={(e) => handleChange(e, 'confirmPassword')}
+              className={`input-field w-full border border-gray-200 rounded-xl px-4 py-3 mb-1 outline-none ${errors.confirmPassword ? 'error-ring animate-shake' : ''}`} />
+            {errors.confirmPassword && <span className="text-[10px] text-red-500 font-bold ml-1">{errors.confirmPassword}</span>}
+
+            <button onClick={handleSignUp} className="btn-gradient text-white py-3.5 rounded-full font-bold shadow-lg mt-6 transition-all active:scale-95">
+              Create Account
+            </button>
+          </div>
+        </div>
+
+        {/* RIGHT SIDE (Preserved) */}
+        <div className="hidden lg:flex w-1/2 relative login-right-bg flex-col items-center justify-center py-20 px-10 overflow-hidden">
+          <div className="relative z-20 card-white p-10 w-full max-w-[480px] rounded-[2.5rem] flex items-center gap-8">
+            <div className="flex-1">
+              <h3 className="text-3xl font-bold mb-6 bg-clip-text text-transparent leading-tight" style={{ backgroundImage: "linear-gradient(90deg, #080

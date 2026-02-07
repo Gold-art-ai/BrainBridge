@@ -1,0 +1,140 @@
+"use client";
+
+import React from 'react';
+import { 
+  FolderCode, 
+  Eye, 
+  Users, 
+  TrendingUp, 
+  MoreHorizontal, 
+  ExternalLink, 
+  Pencil, 
+  Archive,
+  ArrowUpRight
+} from 'lucide-react';
+
+export default function DashboardView() {
+  return (
+    <div className="space-y-10">
+      {/* HEADER SECTION */}
+      <div className="mb-2">
+        <h2 className="text-lg font-bold text-slate-500">Welcome James 👋</h2>
+        <h1 className="text-3xl font-black text-[#08075C] mt-1 tracking-tight">Dashboard</h1>
+      </div>
+
+      {/* COMPACT STAT CARDS - Height adjusted to match reference image */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <StatCard title="Projects" value="7,265" trend="+11.01%" />
+        <StatCard title="Viewers" value="7,265" trend="+11.01%" />
+        <StatCard title="Active Collaborators" value="7,265" trend="+11.01%" />
+        <StatCard title="Interprises" value="7,265" trend="+11.01%" />
+      </div>
+
+      {/* MY PROJECTS SECTION */}
+      <section className="pt-4">
+        <div className="flex justify-between items-center mb-6">
+          <h3 className="text-2xl font-black text-[#08075C] tracking-tight">My Projects</h3>
+          <button className="bg-[#3A38DE] text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-lg shadow-[#3A38DE]/20 hover:bg-[#08075C] transition-all">
+            + Create Project
+          </button>
+        </div>
+
+        {/* PROJECT LIST - Structured as clean, balanced cards */}
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+          <ProjectCard 
+            name="NeuralBridge Protocol"
+            description="A decentralized API for cross-chain neural network training and validation."
+            status="In Progress"
+            stack={["React", "Node.js", "Python"]}
+            updated="2 hours ago"
+          />
+          <ProjectCard 
+            name="Quantum Ledger Hub"
+            description="Real-time visualization tool for enterprise-grade quantum computing assets."
+            status="Idea"
+            stack={["Solidity", "Go", "Next.js"]}
+            updated="1 day ago"
+          />
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/* --- UI SUB-COMPONENTS --- */
+
+function StatCard({ title, value, trend }) {
+  return (
+    <div className="bg-white p-6 rounded-[1.25rem] border border-slate-100 shadow-sm flex flex-col justify-between h-[140px]">
+      <div className="flex justify-between items-start">
+        <p className="text-[11px] font-black text-slate-400 uppercase tracking-[0.1em]">{title}</p>
+        <div className="text-[#3A38DE] opacity-20">
+          {title === "Projects" && <FolderCode size={20} />}
+          {title === "Viewers" && <Eye size={20} />}
+          {title === "Active Collaborators" && <Users size={20} />}
+          {title === "Interprises" && <TrendingUp size={20} />}
+        </div>
+      </div>
+      <div className="flex items-end justify-between">
+        <h4 className="text-2xl font-black text-[#08075C] leading-none">{value}</h4>
+        <div className="flex items-center gap-1 text-[10px] font-bold text-green-600">
+          <ArrowUpRight size={12} />
+          <span>{trend}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ProjectCard({ name, description, status, stack, updated }) {
+  const statusStyles = {
+    "Idea": "bg-amber-50 text-amber-600 border-amber-100",
+    "In Progress": "bg-blue-50 text-[#3A38DE] border-blue-100",
+    "Completed": "bg-emerald-50 text-emerald-600 border-emerald-100",
+    "Stopped": "bg-rose-50 text-rose-600 border-rose-100"
+  };
+
+  return (
+    <div className="bg-white rounded-[1.75rem] p-7 border border-slate-100 hover:border-[#3A38DE]/20 transition-all group relative overflow-hidden">
+      {/* Active Indicator on Hover */}
+      <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#3A38DE] opacity-0 group-hover:opacity-100 transition-opacity" />
+
+      <div className="flex justify-between items-start mb-4">
+        <div>
+          <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded border ${statusStyles[status]}`}>
+            {status}
+          </span>
+          <h4 className="text-xl font-black text-[#08075C] mt-2 group-hover:text-[#3A38DE] transition-colors">
+            {name}
+          </h4>
+        </div>
+        <div className="flex gap-1">
+          <button className="p-2 text-slate-300 hover:text-[#3A38DE] hover:bg-slate-50 rounded-lg transition-all"><ExternalLink size={16}/></button>
+          <button className="p-2 text-slate-300 hover:text-[#3A38DE] hover:bg-slate-50 rounded-lg transition-all"><Pencil size={16}/></button>
+          <button className="p-2 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"><Archive size={16}/></button>
+        </div>
+      </div>
+
+      <p className="text-slate-500 text-sm font-medium leading-relaxed mb-6 line-clamp-1">
+        {description}
+      </p>
+
+      <div className="flex flex-wrap gap-2 mb-6">
+        {stack.map(tech => (
+          <span key={tech} className="text-[10px] font-bold bg-[#F8F9FF] text-[#3A38DE] px-2.5 py-1 rounded-md border border-blue-50">
+            {tech}
+          </span>
+        ))}
+      </div>
+
+      <div className="flex justify-between items-center pt-4 border-t border-slate-50">
+        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+          Last Sync: <span className="text-slate-600">{updated}</span>
+        </span>
+        <button className="text-slate-300 hover:text-[#08075C]">
+          <MoreHorizontal size={20} />
+        </button>
+      </div>
+    </div>
+  );
+}
