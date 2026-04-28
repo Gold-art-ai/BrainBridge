@@ -20,6 +20,9 @@ export const apiSlice = createApi({
   reducerPath: 'api',
   baseQuery,
   tagTypes: ['User', 'Projects', 'Articles', 'Article', 'ArticleLikes', 'ArticleComments', 'Comments', 'Favorites', 'Messages', 'Notifications'],
+  keepUnusedDataFor: 300,
+  refetchOnFocus: false,
+  refetchOnReconnect: true,
   endpoints: builder => ({
     
   })

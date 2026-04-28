@@ -1182,6 +1182,10 @@
     position: relative;
   }
 
+  .static {
+    position: static;
+  }
+
   .sticky {
     position: sticky;
   }
@@ -3812,6 +3816,10 @@
 
   .opacity-\[0\.045\] {
     opacity: .045;
+  }
+
+  .opacity-\[0\.50\] {
+    opacity: .5;
   }
 
   .mix-blend-difference {
